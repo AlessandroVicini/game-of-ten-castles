@@ -1,0 +1,18 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const saved={};const sandbox={console,window:{__GTC_TEST:true},document:{},setTimeout:()=>0,clearTimeout(){},localStorage:{setItem:(k,v)=>saved[k]=v,getItem:k=>saved[k]||null}};vm.createContext(sandbox);
+let source=fs.readFileSync(require('path').join(__dirname,'../js/gioco.js'),'utf8');source=source.slice(0,source.lastIndexOf("$$('[data-share]')"));vm.runInContext(source,sandbox);
+vm.runInContext("render=()=>{};notify=()=>{};modal=()=>{};closeModal=()=>{};eventStart=()=>{};newGame();",sandbox);
+vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../js/corte.js'),'utf8'),sandbox);
+const run=s=>vm.runInContext(s,sandbox);
+run('window.GTC5.init()');assert.equal(run('g.maxTurn'),40);assert.equal(run('Object.keys(g.court.delegates).length'),7);
+run("g.gold=500;g.orders=10;g.court.relations.crinale.opinion=70;g.court.relations.crinale.trust=80;window.GTC5.negotiate('crinale','matrimonio','stiappa')");assert.equal(run("g.court.houses.player.members.filter(m=>m.married).length"),1);assert.equal(run("window.GTC5.protectedFaction('crinale')"),true);
+const own=run("castle('stiappa').owner");run("attack(castle('pietrabuona'),castle('stiappa'),2,false)");assert.equal(run("castle('stiappa').owner"),own);
+run("g.court.delegates.produzione.mode='automatico';g.court.delegates.produzione.budget=50;g.court.limits.reserve=450;g.gold=460;window.GTC5.runDelegates()");assert.equal(run("castle('medicina').agri+castle('pietrabuona').agri"),3);assert.equal(run('g.gold'),460);
+run("g.gold=600;g.court.limits.reserve=45;window.GTC5.runDelegates()");assert.equal(run("castle('medicina').agri+castle('pietrabuona').agri"),4);const gold=run('g.gold');run('window.GTC5.runDelegates()');assert.equal(run('g.gold'),gold);
+run("g.court.delegates.territori.mode='consiglio';castle('medicina').loyalty=50;window.GTC5.runDelegates()");assert.equal(run("castle('medicina').loyalty"),50);assert.equal(run('g.court.plans.length'),1);run('window.GTC5.executePlan(g.court.plans[0],true)');assert.equal(run("castle('medicina').loyalty"),60);
+run("g.court.delegates.produzione.mode='personale';g.court.delegates.territori.mode='personale';g.orders=5;window.GTC5.startOp('ricognizione','sorana','a1','','','farm')");assert.equal(run('g.court.missions.length'),1);assert.equal(run("g.court.agents[0].status"),'in missione');assert.equal(run("window.GTC5.startOp('furto','sorana','a1','','','farm')"),false);
+run("g.court.missions[0].chance=100;g.court.missions[0].discovery=0;g.turn++;window.GTC5.seasonTick()");assert.equal(run('g.court.missions.length'),0);assert.equal(run("g.court.agents[0].status"),'libero');assert.ok(run("g.court.intel.sorana>=g.turn"));
+run("save();g.gold=0;load()");assert.ok(run('g.gold>0'));assert.equal(run('g.court.version'),5);
+run("g.court.houses.nord.members[0].age=80;window.GTC5.succession('nord',g.court.houses.nord.members[0])");assert.equal(run("g.court.houses.nord.members.filter(m=>m.alive&&m.role==='Signore').length"),1);
+run("g.gold=900;g.food=900;g.orders=5;g.court.requests=[];for(let i=0;i<8&&!g.gameOver;i++)endTurn()");assert.ok(run('g.turn>=9'));assert.ok(run("g.castles.every(c=>c.troops>=0&&c.pop>=0)"));
+console.log('PASS: migration, marriage, treaty protection, shared reserves, advisor idempotence, approval, agent availability, mission resolution, save/load, succession, 8-season simulation');

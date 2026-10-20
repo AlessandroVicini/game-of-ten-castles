@@ -4,6 +4,19 @@ Videogioco strategico medievale a turni, giocabile nel browser anche su smartpho
 
 **Lingua:** italiano. **Tecnologia:** HTML, CSS e JavaScript puro, senza framework, build o richieste a server esterni.
 
+## Edizione V — Casati, intrighi e governo
+
+- Consiglio: sette settori con gestione personale, consigli da approvare o delega automatica. Budget, riserve, priorità, territori e autorizzazioni configurabili.
+- Diplomazia: doni, controproposte, tregue, alleanze, commercio, transito, matrimoni e vassallaggio.
+- Casati: adulti, eredi, successioni e rivendicazioni dinastiche. Personaggi fittizi.
+- Spionaggio: quattordici operazioni, agenti, supporti, reti, catture, riscatti e controspionaggio.
+- Campagne da 20 o 40 stagioni, oppure libere. Vittoria anche attraverso vassallaggi.
+- Il salvataggio V5 comprende tutti i sistemi; il caricamento supporta anche i salvataggi V4.
+
+Gioca: https://alessandrovicini.github.io/game-of-ten-castles/
+
+Verifica della logica: `node tests/corte.cjs`.
+
 ## Avvio
 
 Aprire `index.html` con un browser moderno oppure utilizzare un server statico locale:
